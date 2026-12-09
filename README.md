@@ -241,3 +241,17 @@
 <p align="justify">Uma leitura compatível com esse conjunto é que o risco se concentra em situações em que a condução parece mais segura, o que apontaria para um papel maior do comportamento. Trata-se de uma hipótese: o estudo não cruza comportamento ou luminosidade com a letalidade e não controla outros fatores.</p>
 
 <p align="justify">Para a prevenção, isso sugere que a atenção aos fins de semana não deveria se limitar aos dias de mau tempo. O passo seguinte é testar, em uma análise que combine os fatores de comportamento e período em relação a letalidade..</p>
+
+## Desafios e Aprendizados
+
+<p align="justify">
+Foi um grande prazer desenvolver este trabalho como parte da disciplina de Data Visualization, do curso de MBA em Engenharia de Dados. A experiência proporcionou a oportunidade de aplicar os conhecimentos adquiridos em sala de aula em um cenário real de análise de dados.
+</p>
+
+<p align="justify">
+O meu maior desafio ao longo da construção deste trabalho foi a elaboração do Data Storytelling, principalmente em transformar os resultados obtidos em uma narrativa clara, objetiva e de fácil compreensão.
+</p>
+
+<p align="justify">
+Considero esse aprendizado importante para o meu desenvolvimento acadêmico e profissional, principalmente por compreender que transformar dados em informações relevantes e comunicá-las de forma acessível é uma competência fundamental para os profissionais da área de dados.
+</p>
