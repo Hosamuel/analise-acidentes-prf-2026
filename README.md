@@ -68,19 +68,19 @@ Taxa de letalidade (%) = (acidentes com vítimas fatais do grupo ÷ total de aci
 
 ### Pergunta 1: fins de semana são mais letais?
 
-![Indicadores gerais dos acidentes](media/grafico-01.png)
+![Indicadores gerais dos acidentes](images/01-indicadores-gerais.png)
 
 Entre janeiro e setembro de 2026, as rodovias federais registraram 54.895 acidentes, dos quais 3.928 tiveram vítimas fatais, o que resulta em uma taxa de letalidade de 7%.
 
 **Justificativa da visualização:** os cartões numéricos no topo funcionam como âncora de contexto, destacando o tamanho do problema de negócio.
 
-![Quantidade de acidentes e taxa de letalidade](media/grafico-02.png)
+![Quantidade de acidentes e taxa de letalidade](images/02-volume-letalidade.png)
 
 Ao segmentar esse volume por perfil de dia, observa-se uma inversão clara entre frequência e gravidade: enquanto os dias úteis apresentam maior volume de ocorrências, a taxa de letalidade salta de 6% para 8% aos sábados e domingos.
 
 **Justificativa de visualização:** Colocar barras verticais lado a lado — uma com o volume absoluto e outra com a taxa proporcional — evidência visualmente a inversão entre Dias úteis e Fim de semana, com cores distintas ajudando a destacar o grupo de maior severidade.
 
-![Peso das cinco causas e acidentes por fase do dia](media/grafico-03.png)
+![Peso das cinco causas e acidentes por fase do dia](images/03-causas-luminosidade.png)
 
 Nos fins de semana, o peso de cinco infrações comportamentais (ingestão de álcool, velocidade incompatível, condutor dormindo, trânsito na contramão e ultrapassagem indevida) sobe de 15% para 25%. Na base da PRF possui outras causas ligadas a imprudência humana, ao considerar elas a representatividade aos finais de semana também é maior em comparação aos dias úteis. Apesar disso, essas 5 causas foram destacadas por serem infrações comportamentais mais críticas.
 
@@ -158,7 +158,7 @@ Após a curadoria, foi definido a separação dos acidentes registrados entre s�
 
 Após a classificação climática e a seleção dos acidentes ocorridos aos sábados e domingos, foram identificadas 17.171 ocorrências com condições meteorológicas comparáveis.
 
-![Indicadores gerais por condição meteorológica](media/grafico-04.png)
+![Indicadores gerais por condição meteorológica](images/04-indicadores-clima.png)
 
 Desse total, 84,08% dos acidentes analisados ocorreram sob clima normal, enquanto 15,92% foram registrados sob condições adversas.
 
@@ -166,9 +166,9 @@ Desse total, 84,08% dos acidentes analisados ocorreram sob clima normal, enquant
 
 A taxa de acidentes fatais sob clima normal foi de 8,54%, enquanto sob clima adverso foi de 6,73%.
 
-![Comparação a cada 100 acidentes](media/grafico-05.png)
+![Comparação a cada 100 acidentes](images/05-comparacao-100-acidentes.png)
 
-![Quantidade e taxa de letalidade por condição meteorológica](media/grafico-06.png)
+![Quantidade e taxa de letalidade por condição meteorológica](images/06-volume-letalidade-clima.png)
 
 Para compreender melhor a diferença de letalidade, podemos imaginar dois grupos com 100 acidentes cada, mantendo as proporções identificadas na pesquisa.
 
@@ -186,7 +186,7 @@ Para verificar se o resultado era consistente, a análise foi aprofundada com a 
 
 Aos sábados, a taxa de acidentes fatais foi de 7,93% sob clima normal, contra 5,96% sob clima adverso. Aos domingos, os percentuais foram de 9,15% e 7,52%, respectivamente.
 
-![Taxa de letalidade no sábado e no domingo](media/grafico-07.png)
+![Taxa de letalidade no sábado e no domingo](images/07-clima-sabado-domingo.png)
 
 A comparação revelou duas descobertas importantes:
 
