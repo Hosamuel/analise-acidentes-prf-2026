@@ -1,150 +1,251 @@
-# Acidentes nas rodovias federais brasileiras: quando são mais letais?
+# Case de Análise de Acidentes no Trânsito em 2026
 
-**Análise exploratória de dados | PRF | Janeiro a setembro de 2026**
+## 1. Contexto da base de dados
 
-Os finais de semana registram menos acidentes do que os dias úteis, mas será que as ocorrências são proporcionalmente mais graves? E qual é o papel das condições meteorológicas nessa diferença?
-
-Este projeto investiga a proporção de acidentes com vítimas fatais nas rodovias federais brasileiras, considerando o dia da semana, as condições meteorológicas, o comportamento dos condutores e a luminosidade.
-
-## Resumo executivo
-
-![Indicadores gerais: 54.895 acidentes, 3.928 acidentes com vítimas fatais e taxa arredondada de 7%](images/01-indicadores-gerais.png)
-
-- Foram analisados **54.895 acidentes**, dos quais **3.928** tiveram pelo menos uma vítima fatal (taxa geral de aproximadamente **7,16%**).
-- Os finais de semana apresentaram menor volume de ocorrências, porém maior proporção de acidentes fatais do que os dias úteis.
-- Nos finais de semana, a letalidade observada foi de **8,54% sob clima normal** e **6,73% sob clima adverso**, uma diferença de 1,81 ponto percentual entre as taxas apresentadas.
-- Esse padrão foi observado tanto no sábado quanto no domingo.
-
-Os resultados descrevem os acidentes registrados e não demonstram relações de causa e efeito.
-
-## Sumário
-
-- [Problema de negócio](#problema-de-negócio)
-- [Perguntas analíticas](#perguntas-analíticas)
-- [Base de dados](#base-de-dados)
-- [Preparação dos dados](#preparação-dos-dados)
-- [Regras de negócio e metodologia](#regras-de-negócio-e-metodologia)
-- [Análise 1 — Dias úteis e finais de semana](#análise-1--dias-úteis-e-finais-de-semana)
-- [Análise 2 — Condições meteorológicas](#análise-2--condições-meteorológicas)
-- [Conclusão geral](#conclusão-geral)
-- [Limitações](#limitações)
-- [Próximos passos](#próximos-passos)
-- [Fontes](#fontes)
-
-## Problema de negócio
-
-Nas rodovias federais brasileiras, parte dos acidentes resulta em mortes, enquanto os recursos de fiscalização e prevenção são limitados. Identificar em quais momentos e condições os acidentes registrados apresentam maior gravidade pode ajudar a orientar a investigação e a priorização das ações preventivas.
-
-## Perguntas analíticas
-
-1. Os acidentes registrados aos finais de semana apresentam uma proporção de ocorrências fatais superior à dos dias úteis?
-2. Nos finais de semana, a proporção de acidentes fatais é maior sob clima adverso do que sob clima normal?
-
-## Base de dados
+A base reúne os acidentes registrados pela Polícia Rodoviária Federal (PRF) nas rodovias federais brasileiras (as BRs, como a BR-116 e a BR-101), a partir dos Boletins de Acidente de Trânsito publicados no portal de Dados Abertos.
 
 | Item | Descrição |
-| --- | --- |
-| Fonte | Polícia Rodoviária Federal (PRF) — Dados Abertos |
-| Período | Janeiro a setembro de 2026 |
+|---|---|
+| Fonte | [Portal de Dados Abertos da PRF](https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf) |
 | Data de acesso | 02/11/2026 |
-| Abrangência | Rodovias federais brasileiras |
-| Unidade de observação | Uma ocorrência de acidente de trânsito por linha |
-| Total de registros | 54.895 |
+| Período | Janeiro a setembro de 2026 |
+| Unidade de observação | Cada linha representa uma ocorrência de acidente de trânsito |
+| Dicionário de dados | [Dicionário de Dados da PRF](https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dicionario-acidentes) |
+| Base de dados | [Acessar arquivo](https://drive.google.com/file/d/1A3IirNm0AzRaSosA1IS94DOVmvKsn0Ol/view) |
 
-## Preparação dos dados
+---
 
-### Limpeza e consistência
+## 2. Problema de negócio
 
-- Verificação de valores ausentes e linhas duplicadas: nenhum caso identificado no trabalho.
-- Correção de uma ocorrência que apresentava mortos registrados, mas não estava classificada como `Com Vítimas Fatais` na coluna `classificacao_acidente`.
+Nas rodovias federais, parte dos acidentes resulta em mortes, e os recursos de fiscalização e prevenção são limitados.
 
-### Criação de variáveis
+Saber em quais momentos e condições os acidentes tendem a ser mais graves ajuda a priorizar onde atuar, em vez de distribuir os esforços de forma uniforme.
 
-| Variável | Finalidade |
-| --- | --- |
-| `tipo_dia` | Separar dias úteis, finais de semana e feriados conforme as regras do estudo. |
-| Classificação do acidente | Agrupar causas a partir da coluna `causa_acidente`, identificando registros classificados como fator humano. |
-| Classificação meteorológica | Agrupar condições em Normal, Adverso e Excluir. |
+### 2.1. Perguntas analíticas
 
-A classificação de fator humano foi utilizada no trabalho como aproximação de imprudência humana; não demonstra por si só a responsabilidade do condutor.
+- **Pergunta 1:** Em 2026, os acidentes que ocorrem aos finais de semana (sábado e domingo) possuem uma letalidade proporcionalmente maior do que os acidentes registrados nos dias úteis (segunda a sexta-feira)?
 
-## Regras de negócio e metodologia
+- **Pergunta 2:** Nos finais de semana, a letalidade dos acidentes é maior sob clima adverso (chuva, garoa, neblina, granizo e neve) do que sob clima normal?
 
-### Classificação dos dias
+---
 
-- **Dias úteis:** segunda a sexta-feira, exceto as datas separadas como feriados no estudo.
-- **Fim de semana:** sábado e domingo.
-- **Feriados:** datas separadas da comparação de dias úteis: 01/01, 17/02, 03/04, 21/04, 01/05, 04/06 e 07/09.
+## 3. Limpeza e pré-processamento
 
-A separação foi motivada pela hipótese de que os deslocamentos nessas datas podem ter características diferentes dos dias úteis regulares.
+### 3.1. Valores nulos e linhas duplicadas
 
-### Taxa de letalidade
+Foram verificados valores ausentes e linhas duplicadas, mas não foi encontrado nenhum caso.
+
+### 3.2. Tratamento dos dados
+
+**Consistência dos dados: acidentes com vítimas**
+
+Uma linha com mortos registrados não estava classificada como `Com Vítimas Fatais` na coluna `classificacao_acidente` e foi corrigida.
+
+### 3.3. Criação de colunas
+
+#### Coluna `tipo_dia`
+
+Classifica cada acidente de acordo com o dia da ocorrência, em três categorias:
+
+| Categoria | Critério |
+|---|---|
+| Dias úteis | Segunda a sexta-feira, exceto feriados |
+| Fim de semana | Sábados e domingos |
+| Feriado | Feriados considerados no período |
+
+#### Coluna `Classificação do acidente`
+
+Com o objetivo de identificar a proporção de acidentes associados à imprudência do condutor, foi criada uma coluna que classifica a causa do acidente com base na coluna `causa_acidente`.
+
+Os acidentes marcados como `Fator humano` foram considerados, para fins desta análise, como associados à imprudência humana.
+
+---
+
+## 4. Regras de negócio
+
+### 4.1. Feriados
+
+As seguintes datas, que ocorreram entre segunda e sexta-feira, foram retiradas do cálculo de dias úteis:
+
+| Data | Evento |
+|---|---|
+| 01/01/2026 | Confraternização Universal |
+| 17/02/2026 | Carnaval |
+| 03/04/2026 | Sexta-feira Santa |
+| 21/04/2026 | Tiradentes |
+| 01/05/2026 | Dia do Trabalhador |
+| 04/06/2026 | Corpus Christi |
+| 07/09/2026 | Independência do Brasil |
+
+Em feriados durante a semana, o padrão de deslocamento pode se aproximar ao de um dia não útil, com menos trajetos de trabalho e mais viagens de lazer.
+
+**Referência:** [Calendário divulgado pelo Senado Federal](https://www.instagram.com/p/DS9sSCJgUKn/).
+
+### 4.2. Taxa de letalidade
+
+A taxa de letalidade foi calculada utilizando a seguinte fórmula:
 
 $$
-\text{Taxa de letalidade (\%)} = \frac{\text{Acidentes com vítimas fatais}}{\text{Total de acidentes do grupo}} \times 100
+\text{Taxa de letalidade} =
+\frac{\text{Acidentes com vítimas fatais}}
+{\text{Total de acidentes do grupo}}
+\times 100
 $$
 
-O numerador corresponde ao número de ocorrências com pelo menos uma morte, não à quantidade total de pessoas mortas. A métrica avalia a gravidade entre acidentes já registrados, sem medir o risco de sofrer um acidente.
+> [!NOTE]
+> A taxa mede a gravidade dos acidentes ocorridos, e não a probabilidade de ocorrência de um acidente, uma vez que a base não apresenta informações sobre o fluxo de veículos.
+>
+> O indicador contabiliza acidentes com pelo menos uma morte, e não a quantidade total de mortes.
 
-### Classificação das condições meteorológicas
+---
 
-| Condição meteorológica | Ocorrências | Classificação |
-| --- | ---: | --- |
+## 5. Análise exploratória
+
+## Pergunta 1 — Os acidentes nos finais de semana são mais letais?
+
+### 5.1. Indicadores gerais
+
+![Indicadores gerais dos acidentes](images/01-indicadores-gerais.png)
+
+Entre janeiro e setembro de 2026, as rodovias federais registraram **54.895 acidentes**, dos quais **3.928 tiveram vítimas fatais**, resultando em uma taxa de letalidade de aproximadamente **7%**.
+
+<details>
+<summary>Justificativa da visualização</summary>
+
+Os cartões numéricos funcionam como uma âncora de contexto, destacando o tamanho do problema de negócio.
+
+</details>
+
+### 5.2. Menos acidentes, maior letalidade
+
+![Quantidade de acidentes e taxa de letalidade](images/02-volume-letalidade.png)
+
+Ao segmentar esse volume por perfil de dia, observa-se uma inversão entre frequência e gravidade.
+
+Enquanto os dias úteis apresentam um maior volume de ocorrências, os acidentes registrados aos sábados e domingos apresentam uma taxa de letalidade superior.
+
+| Período | Quantidade de acidentes |
+|---|---:|
+| Dias úteis | 36.098 |
+| Finais de semana | 17.447 |
+
+> [!NOTE]
+> O documento original apresenta uma divergência na taxa de letalidade dos dias úteis: 6% no texto e 7% no gráfico. O percentual deve ser conferido na base original.
+
+<details>
+<summary>Justificativa da visualização</summary>
+
+A utilização de gráficos de colunas lado a lado, um representando o volume absoluto e outro a taxa proporcional, evidencia visualmente a inversão entre dias úteis e finais de semana.
+
+As cores distintas ajudam a destacar o grupo de maior severidade.
+
+</details>
+
+### 5.3. Fatores comportamentais e ambientais
+
+![Causas dos acidentes e fase do dia](images/03-causas-luminosidade.png)
+
+#### Fatores comportamentais
+
+Nos finais de semana, a participação de cinco causas comportamentais consideradas críticas sobe de **15% para 25%**.
+
+As causas selecionadas foram:
+
+- Ingestão de álcool;
+- Velocidade incompatível;
+- Condutor dormindo;
+- Trânsito na contramão;
+- Ultrapassagem indevida.
+
+A base da PRF apresenta outras causas relacionadas ao fator humano. Entretanto, essas cinco foram destacadas para esta análise.
+
+#### Fatores ambientais
+
+Os acidentes registrados em plena noite passam de **31% para 42%** do total, embora o pleno dia continue sendo a fase mais frequente nos finais de semana.
+
+| Indicador | Dias úteis | Finais de semana |
+|---|---:|---:|
+| Cinco causas comportamentais críticas | 15% | 25% |
+| Acidentes em pleno dia | 58% | 48% |
+| Acidentes em plena noite | 31% | 42% |
+
+<details>
+<summary>Justificativa da visualização</summary>
+
+O gráfico de colunas isola o peso percentual das cinco causas comportamentais críticas, enquanto a barra empilhada compara a distribuição relativa entre pleno dia e plena noite.
+
+Juntos, esses formatos facilitam a compreensão das mudanças relacionadas ao comportamento e à luminosidade.
+
+</details>
+
+<details>
+<summary>Notas metodológicas</summary>
+
+- A fase do dia, segundo a metodologia da PRF, não é definida exclusivamente pelo relógio, mas pela condição de luminosidade registrada pelo policial no boletim.
+- As barras de fase do dia não somam 100%, pois as demais fases não foram exibidas.
+- Os gráficos de causas e fase do dia utilizam como denominador o total de acidentes de cada grupo, contemplando ocorrências com ou sem vítimas fatais.
+
+</details>
+
+### 5.4. Resultados encontrados
+
+Embora os finais de semana registrem um volume menor de acidentes, apresentam uma taxa de letalidade superior.
+
+Além disso, foram identificadas duas mudanças no perfil das ocorrências:
+
+- **Fator humano:** as cinco causas comportamentais críticas passam a representar aproximadamente um em cada quatro acidentes registrados nos finais de semana.
+
+- **Fator ambiental:** os acidentes registrados em plena noite apresentam maior participação nos finais de semana.
+
+Esses resultados demonstram uma mudança no perfil dos acidentes registrados aos sábados e domingos.
+
+> [!IMPORTANT]
+> A hipótese inicial foi confirmada descritivamente: entre os acidentes registrados, os finais de semana apresentaram uma proporção maior de ocorrências fatais em comparação aos dias úteis.
+
+Entretanto, não é possível afirmar que os fatores comportamentais ou ambientais sejam diretamente responsáveis pela maior letalidade observada.
+
+---
+
+## Pergunta 2 — O clima adverso torna os acidentes mais letais nos finais de semana?
+
+Chuva, neblina e baixa visibilidade são condições frequentemente associadas a maiores riscos nas rodovias. Afinal, pistas molhadas, menor aderência dos pneus e dificuldades de visibilidade podem comprometer a segurança dos motoristas.
+
+Nos finais de semana, quando muitas pessoas utilizam as rodovias para lazer e viagens, surge uma questão importante: essas condições meteorológicas também estão associadas a uma maior letalidade dos acidentes?
+
+Para investigar essa hipótese, foram analisados os registros de acidentes nas rodovias federais, comparando a proporção de ocorrências fatais sob clima adverso e clima normal.
+
+**Mas será que os dados confirmam essa percepção?**
+
+### 5.5. Classificação das condições meteorológicas
+
+Para responder à pergunta de pesquisa, inicialmente foram analisadas as condições meteorológicas dos 54.895 acidentes registrados entre janeiro e setembro de 2026.
+
+As dez categorias identificadas foram organizadas em três grupos:
+
+- **Normal:** condições meteorológicas consideradas não adversas, conforme os critérios estabelecidos para o estudo.
+
+- **Adverso:** condições meteorológicas que podem comprometer a segurança da condução.
+
+- **Excluir:** registros classificados como `Ignorado` e `Vento`, por não apresentarem informações suficientes para enquadramento nos demais grupos.
+
+| Condição meteorológica | Quantidade | Classificação |
+|---|---:|---|
 | Céu Claro | 34.368 | Normal |
 | Nublado | 8.823 | Normal |
 | Sol | 2.737 | Normal |
 | Chuva | 5.484 | Adverso |
+| Ignorado | 706 | Excluir |
 | Garoa/Chuvisco | 2.067 | Adverso |
 | Nevoeiro/Neblina | 633 | Adverso |
+| Vento | 74 | Excluir |
 | Granizo | 2 | Adverso |
 | Neve | 1 | Adverso |
-| Ignorado | 706 | Excluir |
-| Vento | 74 | Excluir |
 | **Total** | **54.895** | |
 
-A categoria Normal reúne condições sem os fenômenos adversos selecionados no estudo. Ignorado e Vento foram excluídos da comparação meteorológica por insuficiência de informação para enquadrá-los com segurança em um dos dois grupos.
-
-## Análise 1 — Dias úteis e finais de semana
-
-### Menos ocorrências, maior proporção de acidentes fatais
-
-![Comparação do volume de acidentes e da taxa de letalidade entre dias úteis e finais de semana](images/02-volume-letalidade.png)
-
-Os dias úteis concentraram 36.098 ocorrências, enquanto os finais de semana registraram 17.447. Apesar do menor volume absoluto, os acidentes de sábado e domingo apresentaram uma proporção maior de ocorrências fatais.
-
-> Nota de revisão: o gráfico original informa taxa arredondada de 7% nos dias úteis e 8% nos finais de semana, mas o texto do documento informa 6% e 8%. É necessário conferir o numerador de acidentes fatais dos dias úteis na planilha antes de publicar o valor definitivo.
-
-### Comportamento e luminosidade: o perfil dos acidentes muda
-
-![Participação de cinco causas comportamentais e distribuição parcial das fases do dia](images/03-causas-luminosidade.png)
-
-A participação de cinco causas comportamentais selecionadas — ingestão de álcool, velocidade incompatível, condutor dormindo, trânsito na contramão e ultrapassagem indevida — passou de **15% nos dias úteis para 25% nos finais de semana**.
-
-A participação das ocorrências em plena noite também aumentou, de **31% para 42%**. O pleno dia continuou sendo a fase mais frequente nos finais de semana, com 48% dos registros.
-
-Esses resultados mostram uma mudança no perfil das ocorrências, mas não permitem concluir que esses fatores explicam a maior letalidade. Os percentuais consideram todos os acidentes de cada grupo, fatais ou não.
-
-<details>
-<summary>Notas metodológicas sobre a visualização</summary>
-
-A fase do dia corresponde à condição de luminosidade registrada no boletim, não necessariamente a um intervalo fixo de horário. As barras não somam 100% porque as demais fases do dia não foram exibidas. Os gráficos de volume e taxa são apresentados lado a lado para distinguir frequência absoluta de gravidade proporcional.
-
-</details>
-
-**Resultado da análise 1:** a hipótese de maior letalidade observada nos finais de semana foi sustentada pela comparação descritiva.
-
-## Análise 2 — Condições meteorológicas
-
-Chuva, neblina e baixa visibilidade podem dificultar a condução. Entretanto, essas condições também estão associadas a uma maior proporção de acidentes fatais nos finais de semana?
-
-### Seleção dos acidentes comparáveis
-
-Dos 17.447 acidentes registrados aos finais de semana, 276 foram excluídos da comparação meteorológica, resultando em 17.171 ocorrências analisadas.
-
-![Indicadores dos acidentes de fim de semana por condição meteorológica](images/04-indicadores-clima.png)
+Após a curadoria dos dados, foi realizada a separação dos acidentes registrados entre sábados e domingos.
 
 | Condição meteorológica | Sábado | Domingo | Total |
-| --- | ---: | ---: | ---: |
+|---|---:|---:|---:|
 | Céu Claro | 5.381 | 5.470 | 10.851 |
 | Nublado | 1.417 | 1.385 | 2.802 |
 | Sol | 407 | 378 | 785 |
@@ -155,60 +256,126 @@ Dos 17.447 acidentes registrados aos finais de semana, 276 foram excluídos da c
 | Neve | 0 | 0 | 0 |
 | **Total** | **8.581** | **8.590** | **17.171** |
 
-### A maior letalidade foi observada sob clima normal
+### 5.6. Indicadores gerais — KPIs
 
-![Quantidade de ocorrências e taxa de letalidade por condição meteorológica](images/06-volume-letalidade-clima.png)
+Após a classificação climática e a seleção dos acidentes ocorridos aos sábados e domingos, foram identificadas **17.171 ocorrências** com condições meteorológicas comparáveis.
+
+![Indicadores dos acidentes por condição climática](images/04-indicadores-clima.png)
 
 | Indicador | Clima normal | Clima adverso |
-| --- | ---: | ---: |
-| Acidentes | 14.438 | 2.733 |
-| Participação na base comparável | 84,08% | 15,92% |
+|---|---:|---:|
+| Quantidade de acidentes | 14.438 | 2.733 |
+| Participação no total | 84,08% | 15,92% |
 | Acidentes fatais | 1.233 | 184 |
-| Taxa de letalidade | **8,54%** | **6,73%** |
 
-A diferença entre as taxas apresentadas foi de **1,81 ponto percentual**, em sentido contrário à hipótese inicial.
+Desse total, **84,08%** dos acidentes analisados ocorreram sob clima normal, enquanto **15,92%** foram registrados sob condições adversas.
 
-![Comparação padronizada: aproximadamente nove acidentes fatais a cada cem sob clima normal e sete sob clima adverso](images/05-comparacao-100-acidentes.png)
+### 5.7. Taxa de letalidade — A principal descoberta
 
-Para facilitar a interpretação, imagine dois grupos de 100 acidentes já ocorridos: seriam aproximadamente nove acidentes fatais sob clima normal e sete sob clima adverso, mantendo as proporções observadas.
+A taxa de acidentes fatais sob clima normal foi de **8,54%**, enquanto sob clima adverso foi de **6,73%**.
 
-### O padrão se mantém no sábado e no domingo
+![Comparação padronizada a cada 100 acidentes](images/05-comparacao-100-acidentes.png)
 
-![Taxas de letalidade sob clima normal e adverso no sábado e no domingo](images/07-clima-sabado-domingo.png)
+Para compreender melhor a diferença de letalidade, podemos imaginar dois grupos com 100 acidentes cada, mantendo as proporções identificadas na pesquisa.
 
-| Dia | Clima normal | Clima adverso |
-| --- | ---: | ---: |
-| Sábado | 7,93% | 5,96% |
-| Domingo | 9,15% | 7,52% |
+- **Clima normal:** aproximadamente 9 de cada 100 acidentes teriam resultado fatal.
+- **Clima adverso:** aproximadamente 7 de cada 100 acidentes teriam resultado fatal.
 
-A maior proporção de acidentes fatais sob clima normal foi observada nos dois dias. Além disso, o domingo apresentou taxas superiores às do sábado nas duas condições meteorológicas.
+![Quantidade de acidentes e taxa de letalidade por condição climática](images/06-volume-letalidade-clima.png)
 
-**Resultado da análise 2:** a hipótese inicial não foi confirmada. Entre os acidentes comparáveis registrados aos finais de semana, a letalidade foi maior sob clima normal. Isso não significa que dirigir sob condições adversas seja mais seguro.
+| Condição climática | Taxa de letalidade |
+|---|---:|
+| Normal | **8,54%** |
+| Adverso | 6,73% |
+| **Diferença** | **1,81 p.p.** |
 
-## Conclusão geral
+Essa comparação evidencia que, embora o clima adverso possa dificultar as condições de direção, a proporção de acidentes fatais observada foi maior sob clima normal.
 
-Os resultados evidenciam que o maior volume de acidentes não corresponde necessariamente à maior proporção de ocorrências fatais. Os finais de semana apresentaram maior letalidade observada do que os dias úteis, e, dentro dos finais de semana, essa proporção foi superior sob clima normal.
+A diferença foi de **1,81 ponto percentual**, considerando as taxas apresentadas, contrariando a hipótese inicial de maior letalidade sob condições meteorológicas adversas.
 
-As diferenças no perfil comportamental e na luminosidade justificam investigações adicionais. Para a prevenção, os resultados sugerem que a atenção às ocorrências graves nos finais de semana não deve se limitar às condições meteorológicas adversas.
+> [!NOTE]
+> Essa comparação considera a gravidade dos acidentes já registrados, e não a probabilidade de um motorista sofrer um acidente em cada condição climática.
 
-## Limitações
+### 5.8. Comparação entre sábado e domingo
 
-- A análise é descritiva: associação não significa causalidade.
-- A base não informa o fluxo de veículos nem a exposição dos motoristas a cada condição meteorológica, impedindo estimar o risco de sofrer um acidente.
-- Velocidade, comportamento, luminosidade e características das rodovias podem influenciar as diferenças observadas; o estudo não controla esses fatores conjuntamente.
-- As comparações de causas e luminosidade não estão restritas a acidentes fatais.
-- Os resultados se referem aos registros em rodovias federais de janeiro a setembro de 2026; não representam todo o ano nem todas as vias brasileiras.
+Para verificar se o resultado era consistente, a análise foi aprofundada com a separação dos acidentes entre sábados e domingos.
 
-## Próximos passos
+![Taxa de letalidade aos sábados e domingos](images/07-clima-sabado-domingo.png)
 
-- Cruzar as causas comportamentais e a fase do dia com a letalidade dos acidentes.
-- Investigar a associação entre clima e letalidade considerando simultaneamente as demais características das ocorrências.
-- Complementar os dados, se disponíveis, com informações sobre volume de tráfego e exposição para investigar risco de acidentes.
+| Dia da semana | Clima adverso | Clima normal |
+|---|---:|---:|
+| Sábado | 5,96% | **7,93%** |
+| Domingo | 7,52% | **9,15%** |
 
-## Fontes
+A comparação revelou duas descobertas importantes:
 
-- [PRF — Dados Abertos](https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf)
-- [PRF — Dicionário de dados de acidentes](https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dicionario-acidentes)
-- [Calendário utilizado no trabalho — perfil do Senado Federal](https://www.instagram.com/p/DS9sSCJgUKn/)
+- A maior taxa sob clima normal se mantém nos dois dias, reforçando a tendência identificada na análise geral.
 
-Data de acesso à base: 02/11/2026.
+- Os domingos apresentaram taxas de acidentes fatais superiores às dos sábados, independentemente das condições meteorológicas analisadas.
+
+Portanto, a diferença observada na análise geral não depende exclusivamente de um dos dias do final de semana.
+
+### 5.9. Resultados encontrados
+
+> [!IMPORTANT]
+> A hipótese inicial não foi confirmada. Os dados revelaram que, nos finais de semana, a taxa de acidentes fatais foi maior sob clima normal do que sob condições meteorológicas adversas.
+
+Embora essa diferença tenha sido observada tanto aos sábados quanto aos domingos, não é possível estabelecer uma relação de causa e efeito entre as condições climáticas e a gravidade dos acidentes.
+
+A principal descoberta não é que o clima normal seja mais perigoso, mas que, entre os acidentes analisados, a proporção de ocorrências fatais foi maior nessa condição.
+
+---
+
+## 6. Conclusão geral
+
+A análise permitiu responder às duas perguntas inicialmente propostas.
+
+| Hipótese | Resultado |
+|---|---|
+| Os acidentes nos finais de semana são proporcionalmente mais letais? | Confirmada descritivamente |
+| Os acidentes nos finais de semana são mais letais sob clima adverso? | Não confirmada |
+
+Os resultados demonstraram que os finais de semana, apesar de apresentarem um menor volume de acidentes, possuem uma proporção maior de ocorrências fatais.
+
+Além disso, dentro desse período, a maior taxa de letalidade foi observada sob condições meteorológicas normais, contrariando a expectativa inicial.
+
+Uma possível hipótese é que fatores comportamentais desempenhem um papel relevante na gravidade dos acidentes. Entretanto, essa relação precisa ser investigada em análises posteriores.
+
+Para as ações de prevenção, os resultados sugerem que a atenção aos acidentes nos finais de semana não deveria se limitar aos dias de condições meteorológicas adversas.
+
+---
+
+## 7. Limitações da análise
+
+É importante considerar algumas limitações na interpretação dos resultados:
+
+- A análise contempla apenas os acidentes registrados pela Polícia Rodoviária Federal nas rodovias federais brasileiras.
+- O período analisado compreende janeiro a setembro de 2026.
+- A base não apresenta informações sobre o fluxo de veículos e a exposição dos motoristas às diferentes condições meteorológicas.
+- A análise não estabelece relações de causa e efeito.
+- Fatores como velocidade, comportamento dos condutores, características das rodovias e volume de tráfego podem influenciar os resultados.
+- O estudo não cruza diretamente os fatores comportamentais e de luminosidade com a letalidade dos acidentes.
+
+> [!WARNING]
+> Associação não significa causalidade. Os resultados não demonstram que dirigir sob condições meteorológicas adversas seja mais seguro.
+
+---
+
+## 8. Próximos passos
+
+Como continuidade deste estudo, propõe-se:
+
+- Investigar a relação entre fatores comportamentais e a letalidade dos acidentes.
+- Analisar a influência da luminosidade na gravidade das ocorrências.
+- Realizar uma análise combinada entre comportamento, período da semana e condições meteorológicas.
+
+---
+
+## 9. Referências
+
+- [Polícia Rodoviária Federal — Portal de Dados Abertos](https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf)
+- [Dicionário de Dados de Acidentes da PRF](https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dicionario-acidentes)
+- [Calendário divulgado pelo Senado Federal](https://www.instagram.com/p/DS9sSCJgUKn/)
+- [Base de dados utilizada no projeto](https://drive.google.com/file/d/1A3IirNm0AzRaSosA1IS94DOVmvKsn0Ol/view)
+
+**Data de acesso à base:** 02/11/2026.
