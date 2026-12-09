@@ -240,4 +240,4 @@
 
 <p align="justify">Uma leitura compatível com esse conjunto é que o risco se concentra em situações em que a condução parece mais segura, o que apontaria para um papel maior do comportamento. Trata-se de uma hipótese: o estudo não cruza comportamento ou luminosidade com a letalidade e não controla outros fatores.</p>
 
-<p align="justify">Para a prevenção, isso sugere que a atenção aos fins de semana não deveria se limitar aos dias de mau tempo. O passo seguinte é testar, em uma análise que combine os fatores de comportamento e período em relação a letalidade.</p>
+<p align="justify">Para a prevenção, isso sugere que a atenção aos fins de semana não deveria se limitar aos dias de mau tempo. O passo seguinte é testar, em uma análise que combine os fatores de comportamento e período em relação a letalidade..</p>
