@@ -7,6 +7,7 @@
 <p align="justify">A base reúne os acidentes registrados pela Polícia Rodoviária Federal (PRF) nas rodovias federais brasileiras (as BRs, como a BR-116 e a BR-101), a partir dos Boletins de Acidente de Trânsito publicados no portal de Dados Abertos.</p>
 
 <div align="center">
+
 | **Item**                  | **Descrição**                                                                                             |
 |---------------------------|-----------------------------------------------------------------------------------------------------------|
 | **Fonte**                 | PRF, Dados Abertos: <https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf> |
@@ -14,6 +15,7 @@
 | **Período**               | Janeiro a setembro de 2026 (dados disponíveis na data do acesso)                                          |
 | **Unidade de observação** | Cada linha representa uma ocorrência de acidente de trânsito                                              |
 | **Dicionário de dados**   | <https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dicionario-acidentes>                     |
+
 </div>
 
 ## Problema de negócio
@@ -139,6 +141,7 @@
 - <p align="justify"><strong>Excluir:</strong> Os registros classificados como Ignorado e Vento foram desconsiderados na comparação, por não atenderem aos critérios definidos. A primeira por não definir qual era a condição climática e a segunda por não ser possível presumir se representa um clima normal ou não.</p>
 
 <div align="center">
+
 | **Condições Meteorológicas** | **Quantidade** | **Classificação** |
 |------------------------------|----------------|-------------------|
 | Céu Claro                    | 34368          | Normal            |
@@ -151,12 +154,13 @@
 | Vento                        | 74             | Excluir           |
 | Granizo                      | 2              | Adverso           |
 | Neve                         | 1              | Adverso           |
+
 </div>
 
 <p align="justify">Após a curadoria, foi definido a separação dos acidentes registrados entre sábados e domingos, conforme a tabela abaixo:</p>
 
-
 <div align="center">
+
 | **Classificação** | **Sábado** | **Domingo** | **Total Fim de Semana** |
 |-------------------|------------|-------------|-------------------------|
 | Céu Claro         | 5381       | 5470        | 10851                   |
@@ -167,6 +171,7 @@
 | Nevoeiro/Neblina  | 126        | 121         | 247                     |
 | Granizo           | 1          | 1           | 2                       |
 | Neve              | 0          | 0           | 0                       |
+
 </div>
 
 #### 2. Indicadores gerais — KPIs
